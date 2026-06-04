@@ -153,12 +153,12 @@ const customScoreGuides = {
       2: "타일 들뜸·배수 불량·냄새",
       1: "누수 의심·아래층 민원 가능성"
     },
-    "창호 / 샷시 / 단열 / 방음": {
-      5: "이중창, 단열·방음 우수, 누수 없음",
+    "창호·샷시·단열·방음·방충망": {
+      5: "이중창, 단열·방음 우수, 방충망 상태 양호, 누수 없음",
       4: "상태 양호",
       3: "사용 가능하나 노후",
       2: "교체 고려",
-      1: "결로·누수·방음 불량, 교체 필요"
+      1: "결로·누수·방음 불량 또는 방충망 훼손, 교체 필요"
     },
     "등기부등본 확인": {
       5: "등기부 깨끗, 소유자 일치, 권리 문제 없음",
@@ -221,7 +221,7 @@ const categoryDefinitions = [
     description: "Physical & Legal Check",
     items: [
       "현관 상태", "거실 벽지 / 바닥 / 몰딩", "방 곰팡이 / 결로", "주방 싱크대 하부 누수", "욕실 타일 / 줄눈 / 실리콘",
-      "욕실 배수 / 악취 / 수압", "베란다 곰팡이 / 결로 / 배수", "창호 / 샷시 / 단열 / 방음", "전기 / 콘센트 / 차단기",
+      "욕실 배수 / 악취 / 수압", "베란다 곰팡이 / 결로 / 배수", "창호·샷시·단열·방음·방충망", "전기 / 콘센트 / 차단기",
       "난방 / 보일러 / 온수", "천장 누수 흔적", "담배 냄새 / 하수구 냄새", "예상 수리비(만원)",
       "등기부등본 확인", "소유자 일치 여부", "근저당 / 압류 / 가압류 / 가처분", "대출 말소 조건", "전입세대열람",
       "관리비 체납", "불법 확장 / 구조 변경", "하자 고지", "잔금 전 재확인", "계약 특약 필요사항"
@@ -246,7 +246,7 @@ const categoryDefinitions = [
 }));
 
 const riskKeywords = [
-  "곰팡이", "누수", "결로", "악취", "소음", "근저당", "압류", "관리비 체납", "불법 확장", "수리비 높음"
+  "곰팡이", "누수", "결로", "악취", "소음", "근저당", "압류", "관리비 체납", "불법 확장", "수리비 높음", "방충망"
 ];
 
 const state = {
@@ -272,6 +272,13 @@ document.addEventListener("DOMContentLoaded", initApp);
 
 function getScoreGuide(categoryKey, label) {
   return customScoreGuides[categoryKey]?.[label] || commonScoreGuide;
+}
+
+function getMemoHint(label) {
+  if (label === "창호·샷시·단열·방음·방충망") {
+    return "예: 안방 창틀 결로 있음, 방충망 찢김 2곳, 닫힘은 양호";
+  }
+  return "현장에서 확인한 핵심만 짧게 기록";
 }
 
 function initApp() {
@@ -522,7 +529,7 @@ function renderCategoryAccordion() {
         </div>
         <label class="field memo-field hidden" data-memo-key="${category.key}.${itemKey}">
           <span>메모</span>
-          <textarea name="categories.${category.key}.items.${itemKey}.memo" rows="2"></textarea>
+          <textarea name="categories.${category.key}.items.${itemKey}.memo" rows="2" placeholder="${getMemoHint(itemDef.label)}"></textarea>
         </label>
       `;
       content.appendChild(item);
@@ -960,7 +967,7 @@ function extractRisks(property) {
 }
 
 function isRiskyLabel(label) {
-  return ["곰팡이", "누수", "결로", "악취", "소음", "근저당", "압류", "관리비 체납", "불법 확장"].some((keyword) => label.includes(keyword));
+  return ["곰팡이", "누수", "결로", "악취", "소음", "근저당", "압류", "관리비 체납", "불법 확장", "방충망"].some((keyword) => label.includes(keyword));
 }
 
 function updateSummaryUI(property) {
