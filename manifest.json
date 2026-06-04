@@ -1,0 +1,9 @@
+{
+  "name": "아파트 임장 체크리스트",
+  "short_name": "임장체크",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#12664f",
+  "background_color": "#f4f7f5",
+  "lang": "ko-KR"
+}

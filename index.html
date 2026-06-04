@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#12664f">
+  <title>아파트 임장 체크리스트</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-soft: #eef4f0;
+      --text: #15201b;
+      --muted: #607066;
+      --primary: #12664f;
+      --primary-dark: #0c4d3c;
+      --danger: #b23a48;
+      --warning: #9a5a00;
+      --success: #2b7a4b;
+      --border: #d7e2dc;
+      --shadow: 0 12px 30px rgba(18, 102, 79, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: linear-gradient(180deg, #edf5f1 0%, #f8fbf9 100%); color: var(--text); font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+    body { min-height: 100vh; width: 100%; }
+    button, input, select, textarea { font: inherit; }
+    button, .button, input, select, textarea { min-height: 44px; }
+    .app-shell { width: 100%; padding: 16px 16px 120px; }
+    .topbar, .panel, .property-card, .accordion { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); }
+    .topbar { padding: 16px; margin-bottom: 16px; }
+    .eyebrow { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--primary); }
+    h1 { margin: 0; font-size: 30px; line-height: 1.15; }
+    .hidden, .view:not(.active), .hidden-input { display: none !important; }
+    .banner { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #fff1d7; color: #6f4e00; }
+    .save-badge, .badge, .decision-badge { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .save-badge { background: var(--surface-soft); color: var(--primary-dark); }
+    .panel { padding: 16px; }
+    .section-stack, .property-list, .category-container, .compare-summary-cards, .progress-chips { display: grid; gap: 14px; }
+    .home-header, .view-header, .form-title-row, .progress-header, .risk-panel-head, .sticky-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .home-header, .view-header, .form-title-row { margin-bottom: 16px; }
+    .actions-grid, .data-actions-grid { display: grid; gap: 10px; }
+    .actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .data-actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .import-panel { display: grid; gap: 10px; }
+    .import-choice { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .button { appearance: none; border: 1px solid transparent; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; text-decoration: none; cursor: pointer; }
+    .button-primary { background: var(--primary); color: #fff; }
+    .button-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .button-ghost { background: transparent; color: var(--primary-dark); border-color: var(--border); }
+    .button-danger { background: #fbe8eb; color: var(--danger); }
+    .button-file { width: 100%; }
+    .chip { appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 0 14px; cursor: pointer; }
+    .chip-active { border-color: var(--primary); background: #ecf7f2; color: var(--primary-dark); }
+    .field-grid, .summary-grid { display: grid; gap: 12px; }
+    .field { display: grid; gap: 8px; }
+    .field input, .field textarea, .field select { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: #fbfcfb; color: var(--text); appearance: none; }
+    .field textarea { resize: vertical; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .summary-item, .progress-chip, .compare-summary-card, .metric-card { padding: 12px; border-radius: 14px; background: var(--surface-soft); }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .metric-card { display: grid; gap: 6px; }
+    .progress-bar { width: 100%; height: 10px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; margin-top: 12px; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, #12664f 0%, #55a47e 100%); }
+    .accordion { overflow: hidden; }
+    .accordion-toggle { width: 100%; padding: 16px; border: 0; background: var(--surface); color: var(--text); text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .accordion-content { padding: 0 16px 16px; border-top: 1px solid var(--border); }
+    .accordion-meta { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .check-item { padding: 14px 0; border-top: 1px solid var(--border); display: grid; gap: 10px; }
+    .item-main { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+    .score-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .score-group label { flex: 1 1 calc(20% - 8px); min-width: 52px; }
+    .score-group input { position: absolute; opacity: 0; pointer-events: none; }
+    .score-pill { min-height: 44px; border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--surface-soft); }
+    .score-group input:checked + .score-pill { border-color: var(--primary); background: #ecf7f2; color: var(--primary-dark); font-weight: 700; }
+    .item-utility-row { display: flex; justify-content: flex-end; }
+    .chip-guide { min-height: 36px; }
+    .score-guide-preview { font-size: 13px; line-height: 1.4; }
+    .score-guide-card { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-soft); }
+    .guide-card-head { display: flex; align-items: center; justify-content: space-between; }
+    .guide-grid { display: grid; gap: 8px; }
+    .guide-row { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; }
+    .memo-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .memo-field.hidden { display: none !important; }
+    .risk-summary-list, .risk-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge-good { background: #e7f5ec; color: var(--success); }
+    .badge-risk { background: #fbe8eb; color: var(--danger); }
+    .decision-badge { background: #ecf7f2; color: var(--primary-dark); }
+    .decision-warn { background: #fff4e3; color: var(--warning); }
+    .decision-risk { background: #fbe8eb; color: var(--danger); }
+    .property-card { padding: 16px; display: grid; gap: 14px; }
+    .card-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+    .card-meta div { background: var(--surface-soft); border-radius: 12px; padding: 10px; }
+    .card-meta dt { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+    .card-meta dd { margin: 0; font-weight: 700; }
+    .card-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .compare-table-wrap { overflow-x: auto; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); }
+    .compare-table { width: 100%; min-width: 960px; border-collapse: collapse; }
+    .compare-table th, .compare-table td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    .sticky-footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(248, 251, 249, 0.96); backdrop-filter: blur(12px); border-top: 1px solid rgba(21,32,27,0.08); display: grid; gap: 10px; }
+    .sticky-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .empty-state { padding: 28px 20px; text-align: center; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); }
+    .photo-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .photo-preview figure { margin: 0; background: var(--surface-soft); border-radius: 14px; overflow: hidden; }
+    .photo-preview img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+    .toast-stack { position: fixed; top: 12px; left: 16px; right: 16px; z-index: 20; display: grid; gap: 8px; pointer-events: none; }
+    .toast { pointer-events: auto; padding: 12px 14px; border-radius: 14px; background: #1f2a25; color: #fff; box-shadow: var(--shadow); }
+    @media (min-width: 720px) {
+      .app-shell { max-width: 960px; margin: 0 auto; }
+      h1 { font-size: 40px; }
+      .summary-grid, .compare-summary-cards, .progress-chips, .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sticky-footer { left: 50%; right: auto; width: min(960px, calc(100vw - 32px)); transform: translateX(-50%); border-radius: 18px 18px 0 0; }
+    }
+  </style>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="home-header">
+        <div>
+          <p class="eyebrow">모바일 임장 기록</p>
+          <h1>아파트 임장 체크리스트</h1>
+        </div>
+        <span id="headerSaveBadge" class="save-badge">자동 저장 대기 중</span>
+      </div>
+      <div id="environmentWarning" class="banner hidden" role="alert"></div>
+      <div id="storageWarning" class="banner hidden" role="alert"></div>
+    </header>
+
+    <main class="main-content">
+      <section id="homeView" class="view active" aria-labelledby="homeTitle">
+        <div class="section-stack">
+          <section class="panel">
+            <div class="home-header">
+              <div>
+                <h2 id="homeTitle">매물 목록</h2>
+                <p class="muted">현장에서 빠르게 저장하고 바로 비교하세요.</p>
+              </div>
+            </div>
+            <div class="actions-grid">
+              <button id="addPropertyBtn" class="button button-primary" type="button" aria-label="새 매물 추가">새 매물 추가</button>
+              <button id="openCompareBtn" class="button button-primary" type="button" aria-label="비교 화면 열기">비교 보기</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3>데이터 관리</h3>
+            <div class="data-actions-grid">
+              <button id="exportJsonBtn" class="button button-secondary" type="button" aria-label="JSON 내보내기">JSON 내보내기</button>
+              <button id="exportCsvBtn" class="button button-secondary" type="button" aria-label="CSV 내보내기">CSV 내보내기</button>
+              <label class="button button-secondary button-file" for="importJsonInput" aria-label="JSON 파일 선택">JSON 가져오기 파일 선택</label>
+              <input id="importJsonInput" class="hidden-input" type="file" accept="application/json">
+            </div>
+            <div class="import-panel">
+              <div id="importChoice" class="import-choice" role="status" aria-live="polite">
+                <span class="muted">가져오기 방식</span>
+                <button id="mergeImportBtn" class="chip chip-active" type="button">병합</button>
+                <button id="replaceImportBtn" class="chip" type="button">덮어쓰기</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3>전체 현황</h3>
+            <div id="homeMetrics" class="metric-grid"></div>
+          </section>
+
+          <div id="propertyList" class="property-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="formView" class="view" aria-labelledby="formTitle">
+        <div class="view-header">
+          <button id="backToHomeBtn" class="button button-ghost" type="button" aria-label="목록으로 돌아가기">목록으로</button>
+          <span id="saveStatus" class="save-badge">자동 저장 대기 중</span>
+        </div>
+
+        <div class="section-stack">
+          <section class="panel">
+            <div class="progress-header">
+              <div>
+                <h3>입력 진행률</h3>
+                <p id="formProgressText" class="muted">0 / 73 항목 입력</p>
+              </div>
+              <span id="formProgressPercent" class="badge badge-good">0%</span>
+            </div>
+            <div class="progress-bar" aria-hidden="true">
+              <div id="formProgressBar" class="progress-fill"></div>
+            </div>
+            <div id="categoryProgressChips" class="progress-chips"></div>
+          </section>
+
+          <div class="form-title-row">
+            <div>
+              <h2 id="formTitle">매물 입력</h2>
+              <p class="muted">체크리스트는 모두 접힌 상태로 시작합니다.</p>
+            </div>
+            <button id="duplicatePropertyBtn" class="button button-secondary" type="button" aria-label="현재 매물 복사">현재 매물 복사</button>
+          </div>
+
+          <form id="propertyForm" novalidate>
+            <div class="section-stack">
+              <section class="panel">
+                <h3>기본 정보</h3>
+                <div class="field-grid">
+                  <label class="field">
+                    <span>아파트명</span>
+                    <input name="basic.apartmentName" type="text" autocomplete="organization">
+                  </label>
+                  <label class="field">
+                    <span>주소</span>
+                    <input name="basic.address" type="text" autocomplete="street-address">
+                  </label>
+                  <label class="field">
+                    <span>동</span>
+                    <input name="basic.building" type="text">
+                  </label>
+                  <label class="field">
+                    <span>호수</span>
+                    <input name="basic.unit" type="text">
+                  </label>
+                  <label class="field">
+                    <span>방문일</span>
+                    <input name="basic.visitDate" type="date">
+                  </label>
+                  <label class="field">
+                    <span>중개사명</span>
+                    <input name="basic.realtorName" type="text">
+                  </label>
+                  <label class="field">
+                    <span>중개사 연락처</span>
+                    <input name="basic.realtorPhone" type="tel" inputmode="tel">
+                  </label>
+                  <label class="field">
+                    <span>매매가(만원)</span>
+                    <input name="basic.salePrice" type="number" inputmode="decimal" min="0" step="1">
+                  </label>
+                  <label class="field">
+                    <span>전세가(만원)</span>
+                    <input name="basic.jeonsePrice" type="number" inputmode="decimal" min="0" step="1">
+                  </label>
+                  <label class="field">
+                    <span>관리비(만원/월)</span>
+                    <input name="basic.maintenanceFee" type="number" inputmode="decimal" min="0" step="0.1">
+                  </label>
+                  <label class="field">
+                    <span>평형</span>
+                    <input name="basic.areaPyeong" type="number" inputmode="decimal" min="0" step="0.1">
+                  </label>
+                  <label class="field">
+                    <span>층수</span>
+                    <input name="basic.floor" type="text">
+                  </label>
+                  <label class="field">
+                    <span>총 층수</span>
+                    <input name="basic.totalFloors" type="text">
+                  </label>
+                  <label class="field">
+                    <span>방향</span>
+                    <input name="basic.direction" type="text">
+                  </label>
+                  <label class="field">
+                    <span>타입</span>
+                    <input name="basic.type" type="text">
+                  </label>
+                  <label class="field">
+                    <span>기본 메모</span>
+                    <textarea name="basic.memo" rows="3"></textarea>
+                  </label>
+                </div>
+              </section>
+
+              <section class="panel">
+                <h3>점수 요약</h3>
+                <div class="summary-grid">
+                  <div class="summary-item">
+                    <span>전세가율</span>
+                    <strong id="calcJeonseRate">-</strong>
+                  </div>
+                  <div class="summary-item">
+                    <span>평당가(만원/평)</span>
+                    <strong id="calcPricePerPyeong">-</strong>
+                  </div>
+                  <div class="summary-item">
+                    <span>예상 총투입비(만원)</span>
+                    <strong id="calcTotalCost">-</strong>
+                  </div>
+                  <div class="summary-item">
+                    <span>핵심 리스크</span>
+                    <strong id="calcRiskCount">0건</strong>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel" aria-live="polite">
+                <div class="risk-panel-head">
+                  <h3>핵심 리스크 요약</h3>
+                  <span id="riskVisibilityBadge" class="badge badge-good">리스크 낮음</span>
+                </div>
+                <div id="riskSummaryList" class="risk-summary-list"></div>
+              </section>
+
+              <section id="categoryContainer" class="category-container" aria-label="체크리스트 카테고리"></section>
+
+              <section class="panel">
+                <h3>사진 메모</h3>
+                <p class="muted">사진은 저장하지 않고 현재 화면에서만 미리보기합니다.</p>
+                <label class="field">
+                  <span>사진 선택</span>
+                  <input id="photoInput" type="file" accept="image/*" multiple>
+                </label>
+                <div id="photoPreview" class="photo-preview"></div>
+              </section>
+
+              <section class="panel">
+                <h3>전체 메모</h3>
+                <label class="field">
+                  <span>최종 판단 메모</span>
+                  <textarea name="overallMemo" rows="5"></textarea>
+                </label>
+              </section>
+            </div>
+          </form>
+        </div>
+
+        <div class="sticky-footer">
+          <div class="sticky-summary">
+            <span id="stickyDecision" class="decision-badge">보류 추천</span>
+            <strong id="stickyScore">총점 0 / 25</strong>
+          </div>
+          <div class="sticky-actions">
+            <button id="savePropertyBtn" class="button button-primary" type="button" aria-label="현재 매물 저장">저장</button>
+            <button id="stickyBackBtn" class="button button-secondary" type="button" aria-label="목록으로 이동">목록으로</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="compareView" class="view" aria-labelledby="compareTitle">
+        <div class="view-header">
+          <button id="compareBackBtn" class="button button-ghost" type="button" aria-label="목록으로 돌아가기">목록으로</button>
+          <div class="import-choice">
+            <button id="sortScoreBtn" class="chip chip-active" type="button">점수 높은 순</button>
+            <button id="sortRiskBtn" class="chip" type="button">리스크 많은 순</button>
+          </div>
+        </div>
+        <div class="section-stack">
+          <section class="panel">
+            <h2 id="compareTitle">매물 비교</h2>
+            <p class="muted">휴대폰에서는 좌우로 밀어서 비교할 수 있습니다.</p>
+            <div id="compareSummaryCards" class="compare-summary-cards"></div>
+          </section>
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>아파트명</th>
+                  <th>매매가</th>
+                  <th>평형</th>
+                  <th>총점</th>
+                  <th>입지 점수</th>
+                  <th>단지 점수</th>
+                  <th>동/층/향 점수</th>
+                  <th>내부상태 점수</th>
+                  <th>거래안전 점수</th>
+                  <th>가격적정성 점수</th>
+                  <th>리스크</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="propertyCardTemplate">
+    <article class="property-card">
+      <div class="home-header">
+        <div>
+          <h3 class="card-title"></h3>
+          <p class="muted card-subtitle"></p>
+        </div>
+        <span class="decision-badge"></span>
+      </div>
+      <dl class="card-meta"></dl>
+      <div class="risk-badges"></div>
+      <div class="card-actions">
+        <button class="button button-secondary edit-btn" type="button">수정</button>
+        <button class="button button-danger delete-btn" type="button">삭제</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
